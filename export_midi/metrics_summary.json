@@ -1,0 +1,234 @@
+{
+ "summary": {
+  "gt/jp_test": {
+   "files": 463,
+   "notes": 9744,
+   "empty": 0,
+   "desc": "datajp test：463 段人声，标签为段级相对秒（已减 win_start）"
+  },
+  "gt/mirst500_test": {
+   "files": 100,
+   "notes": 31311,
+   "empty": 0,
+   "desc": "MIR-ST500 test：100 首，标签为曲内绝对秒"
+  },
+  "pred_mirst500_mert2_ep6": {
+   "files": 100,
+   "notes": 30979,
+   "empty": 0,
+   "gt": "gt/mirst500_test",
+   "json": "/public_hw/home/cit_ylju/yinlin/mert2cft/outputs/eval_mert2_ep6_test_tol.json",
+   "desc": "MERT2+CFT (MIR-ST500 3src) ep6 -> MIR-ST500 test",
+   "checkpoint": "outputs/run_mert2_cft_mix_pitch_3src/20260913_145928_COnP/checkpoints/conp1_0.820897_epoch0006.pt",
+   "decode_thresholds": {
+    "onset": 0.85,
+    "frame": 0.5,
+    "offset": 0.15
+   }
+  },
+  "pred_mirst500_mert2_ep8": {
+   "files": 100,
+   "notes": 31226,
+   "empty": 0,
+   "gt": "gt/mirst500_test",
+   "json": "/public_hw/home/cit_ylju/yinlin/mert2cft/outputs/eval_mert2_ep8_test_tol.json",
+   "desc": "MERT2+CFT (MIR-ST500 3src) ep8 -> MIR-ST500 test",
+   "checkpoint": "outputs/run_mert2_cft_mix_pitch_3src/20260913_145928_COnP/checkpoints/last_valconp0.934772_epoch0008.pt",
+   "decode_thresholds": {
+    "onset": 0.8,
+    "frame": 0.55,
+    "offset": 0.15
+   }
+  },
+  "pred_jp_jpmodel_ep18": {
+   "files": 463,
+   "notes": 11221,
+   "empty": 0,
+   "gt": "gt/jp_test",
+   "json": "/public_hw/home/cit_ylju/yinlin/mertcftjp/outputs/eval_jp_ep18_test_tol.json",
+   "desc": "MERT-v1+CFT (datajp 单源) ep18 -> datajp test",
+   "checkpoint": "outputs/run_mert_cft_jp/20260913_151925_COnP/checkpoints/last_valconp0.766284_epoch0018.pt",
+   "decode_thresholds": {
+    "onset": 0.85,
+    "frame": 0.55,
+    "offset": 0.2
+   }
+  },
+  "pred_jp_mert2_ep8": {
+   "files": 463,
+   "notes": 11493,
+   "empty": 0,
+   "gt": "gt/jp_test",
+   "json": "/public_hw/home/cit_ylju/yinlin/mertcftjp/outputs/eval_jp_cross_mert2.json",
+   "desc": "MERT2+CFT (MIR-ST500 3src) ep8 -> datajp test",
+   "checkpoint": "/public_hw/home/cit_ylju/yinlin/mert2cft/outputs/run_mert2_cft_mix_pitch_3src/20260913_145928_COnP/checkpoints/last_valconp0.934772_epoch0008.pt",
+   "decode_thresholds": {
+    "onset": 0.8,
+    "frame": 0.55,
+    "offset": 0.15
+   }
+  },
+  "pred_jp_hooktheory7src": {
+   "files": 463,
+   "notes": 11550,
+   "empty": 0,
+   "gt": "gt/jp_test",
+   "json": "/public_hw/home/cit_ylju/yinlin/mertcftjp/outputs/eval_jp_cross_hooktheory7src.json",
+   "desc": "MERT-v1+CFT (Hooktheory-6924 7src) ep10 -> datajp test",
+   "checkpoint": "prev_runs/run_mert_hooktheory_6924_pitch_pm3_7src/20260720_073228_COnP/checkpoints/conp1_0.760998_epoch0010.pt",
+   "decode_thresholds": {
+    "onset": 0.75,
+    "frame": 0.55,
+    "offset": 0.1
+   }
+  },
+  "pred_jp_mirst500shift3": {
+   "files": 463,
+   "notes": 11472,
+   "empty": 0,
+   "gt": "gt/jp_test",
+   "json": "/public_hw/home/cit_ylju/yinlin/mertcftjp/outputs/eval_jp_cross_mirst500shift3.json",
+   "desc": "MERT-v1+CFT (MIR-ST500 cum shift3) ep20 -> datajp test",
+   "checkpoint": "/public_hw/home/cit_ylju/yinlin/cft研究/定稿实验/mert_cft-main_baseline_baseline_25ms_baseline/outputs/run_mert_cumulative_shift3_splits_v11/20260907_175409_COnP/checkpoints/last_valconp0.836907_epoch0020.pt",
+   "decode_thresholds": {
+    "onset": 0.8,
+    "frame": 0.6,
+    "offset": 0.2
+   }
+  }
+ },
+ "metrics": [
+  {
+   "arm": "pred_mirst500_mert2_ep6",
+   "desc": "MERT2+CFT (MIR-ST500 3src) ep6 -> MIR-ST500 test",
+   "gt": "mirst500_test",
+   "sweep": {
+    "0.05": {
+     "COn_f1": 0.8446152200438961,
+     "COnP_f1": 0.8208389761398313,
+     "COnPOff_f1": 0.6617548896811247
+    },
+    "0.1": {
+     "COn_f1": 0.9411858721870822,
+     "COnP_f1": 0.9123037193937893,
+     "COnPOff_f1": 0.7245453157809704
+    },
+    "0.15": {
+     "COn_f1": 0.9616511064461694,
+     "COnP_f1": 0.9322403919389572,
+     "COnPOff_f1": 0.737786124754482
+    }
+   }
+  },
+  {
+   "arm": "pred_mirst500_mert2_ep8",
+   "desc": "MERT2+CFT (MIR-ST500 3src) ep8 -> MIR-ST500 test",
+   "gt": "mirst500_test",
+   "sweep": {
+    "0.05": {
+     "COn_f1": 0.834288513198275,
+     "COnP_f1": 0.8098130257821122,
+     "COnPOff_f1": 0.6467626291166628
+    },
+    "0.1": {
+     "COn_f1": 0.9389754792362937,
+     "COnP_f1": 0.9093619931625173,
+     "COnPOff_f1": 0.7160416814621692
+    },
+    "0.15": {
+     "COn_f1": 0.9614308176999845,
+     "COnP_f1": 0.9310242594581204,
+     "COnPOff_f1": 0.7301422061667473
+    }
+   }
+  },
+  {
+   "arm": "pred_jp_jpmodel_ep18",
+   "desc": "MERT-v1+CFT (datajp 单源) ep18 -> datajp test",
+   "gt": "jp_test",
+   "sweep": {
+    "0.05": {
+     "COn_f1": 0.8146409143184998,
+     "COnP_f1": 0.7746701165786626,
+     "COnPOff_f1": 0.6862803069165311
+    },
+    "0.1": {
+     "COn_f1": 0.857041531478885,
+     "COnP_f1": 0.8165717895188459,
+     "COnPOff_f1": 0.7182888305303586
+    },
+    "0.15": {
+     "COn_f1": 0.8654600379684555,
+     "COnP_f1": 0.8266655504121632,
+     "COnPOff_f1": 0.7248285150000662
+    }
+   }
+  },
+  {
+   "arm": "pred_jp_mert2_ep8",
+   "desc": "MERT2+CFT (MIR-ST500 3src) ep8 -> datajp test",
+   "gt": "jp_test",
+   "sweep": {
+    "0.05": {
+     "COn_f1": 0.7089202332841734,
+     "COnP_f1": 0.681637555473762,
+     "COnPOff_f1": 0.5137187338246496
+    },
+    "0.1": {
+     "COn_f1": 0.8607226012510503,
+     "COnP_f1": 0.8283162354015826,
+     "COnPOff_f1": 0.6103199419413007
+    },
+    "0.15": {
+     "COn_f1": 0.8803792926541033,
+     "COnP_f1": 0.8490978316450464,
+     "COnPOff_f1": 0.6224616788325159
+    }
+   }
+  },
+  {
+   "arm": "pred_jp_hooktheory7src",
+   "desc": "MERT-v1+CFT (Hooktheory-6924 7src) ep10 -> datajp test",
+   "gt": "jp_test",
+   "sweep": {
+    "0.05": {
+     "COn_f1": 0.7888334617900032,
+     "COnP_f1": 0.7548408418751168,
+     "COnPOff_f1": 0.6565075957001888
+    },
+    "0.1": {
+     "COn_f1": 0.8607856641253131,
+     "COnP_f1": 0.8225058781423988,
+     "COnPOff_f1": 0.705168402338482
+    },
+    "0.15": {
+     "COn_f1": 0.8704992724533305,
+     "COnP_f1": 0.8360447320543287,
+     "COnPOff_f1": 0.7134544047592501
+    }
+   }
+  },
+  {
+   "arm": "pred_jp_mirst500shift3",
+   "desc": "MERT-v1+CFT (MIR-ST500 cum shift3) ep20 -> datajp test",
+   "gt": "jp_test",
+   "sweep": {
+    "0.05": {
+     "COn_f1": 0.7314433594123304,
+     "COnP_f1": 0.7037502010187471,
+     "COnPOff_f1": 0.49535443586918954
+    },
+    "0.1": {
+     "COn_f1": 0.8571932231239758,
+     "COnP_f1": 0.8216704347871063,
+     "COnPOff_f1": 0.5659819114613546
+    },
+    "0.15": {
+     "COn_f1": 0.8722301795577269,
+     "COnP_f1": 0.8396935636080218,
+     "COnPOff_f1": 0.577731901088123
+    }
+   }
+  }
+ ]
+}

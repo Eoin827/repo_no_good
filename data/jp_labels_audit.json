@@ -1,0 +1,190 @@
+{
+ "n_keys_labels": 5439,
+ "n_keys_manifest": 5738,
+ "keys_missing_win_start": [],
+ "notes_in": 118621,
+ "notes_out": 118621,
+ "notes_clipped_to_zero": 0,
+ "notes_dropped_nonpositive": 0,
+ "notes_outside_midi_36_83": 0,
+ "keys_max_offset_beyond_audio": [
+  {
+   "key": "15722_风吹过八千里/风吹过八_007_那最潮湿的爱意携",
+   "max_offset": 11.4825,
+   "wav_dur": 11.48
+  },
+  {
+   "key": "15722_风吹过八千里/风吹过八_013_那最潮湿的爱意携",
+   "max_offset": 11.4825,
+   "wav_dur": 11.48
+  },
+  {
+   "key": "15722_风吹过八千里/风吹过八_016_那最潮湿的爱意携",
+   "max_offset": 11.495,
+   "wav_dur": 11.49
+  },
+  {
+   "key": "160813_只你/只你_004_我们虔诚旋动齿轮",
+   "max_offset": 8.8125,
+   "wav_dur": 8.81
+  },
+  {
+   "key": "160813_只你/只你_007_唯愿动心二字不以",
+   "max_offset": 9.0525,
+   "wav_dur": 9.05
+  },
+  {
+   "key": "160813_只你/只你_010_不该沉沦不止沉沦",
+   "max_offset": 8.8225,
+   "wav_dur": 8.82
+  },
+  {
+   "key": "160813_只你/只你_014_我们虔诚扣动心门",
+   "max_offset": 8.822494,
+   "wav_dur": 8.82
+  },
+  {
+   "key": "182403_保留/保留_011_这无边境界我始终",
+   "max_offset": 7.382494,
+   "wav_dur": 7.38
+  },
+  {
+   "key": "192680_漂洋过海来看你/漂洋过海_001_为了这次相聚我连",
+   "max_offset": 0.538776,
+   "wav_dur": 0.53
+  },
+  {
+   "key": "192680_漂洋过海来看你/漂洋过海_010_什么样的结局在漫",
+   "max_offset": 0.767528,
+   "wav_dur": 0.76
+  },
+  {
+   "key": "203545_火柴天堂/火柴天堂_009_每次点燃火柴",
+   "max_offset": 5.232517,
+   "wav_dur": 5.23
+  },
+  {
+   "key": "203545_火柴天堂/火柴天堂_011_不要害怕不要慌",
+   "max_offset": 5.265,
+   "wav_dur": 5.26
+  },
+  {
+   "key": "203545_火柴天堂/火柴天堂_016_风刺我的脸雪割",
+   "max_offset": 11.0925,
+   "wav_dur": 11.09
+  },
+  {
+   "key": "203545_火柴天堂/火柴天堂_020_看见天上的妈妈说",
+   "max_offset": 5.222494,
+   "wav_dur": 5.22
+  },
+  {
+   "key": "203545_火柴天堂/火柴天堂_022_每次点燃火柴",
+   "max_offset": 5.225,
+   "wav_dur": 5.22
+  },
+  {
+   "key": "22140_未来式情歌/未来式情_010_ohbaby",
+   "max_offset": 6.1325,
+   "wav_dur": 6.13
+  },
+  {
+   "key": "3713_小幸运/小幸运_002_爱上你的时候还不",
+   "max_offset": 15.205,
+   "wav_dur": 15.2
+  },
+  {
+   "key": "3723_不谓侠/不谓侠_009_偶尔闲来问个生杀",
+   "max_offset": 12.8525,
+   "wav_dur": 12.85
+  },
+  {
+   "key": "3723_不谓侠/不谓侠_010_向江南折过花对春",
+   "max_offset": 5.242494,
+   "wav_dur": 5.24
+  },
+  {
+   "key": "3723_不谓侠/不谓侠_024_豪气未曾罢再砥砺",
+   "max_offset": 9.522494,
+   "wav_dur": 9.52
+  },
+  {
+   "key": "4087_宝贝宝贝/宝贝宝贝_008_宝贝妈妈怀里安睡",
+   "max_offset": 5.7125,
+   "wav_dur": 5.71
+  },
+  {
+   "key": "4087_宝贝宝贝/宝贝宝贝_011_你是我们的心肝宝",
+   "max_offset": 78.0925,
+   "wav_dur": 78.09
+  },
+  {
+   "key": "6093_日不落抒情版/日不落抒_005_日不落的爱恋你就",
+   "max_offset": 8.6925,
+   "wav_dur": 8.69
+  },
+  {
+   "key": "6093_日不落抒情版/日不落抒_007_不落的想念飞在你",
+   "max_offset": 5.2125,
+   "wav_dur": 5.21
+  },
+  {
+   "key": "6093_日不落抒情版/日不落抒_012_日不落的爱恋把世",
+   "max_offset": 6.9525,
+   "wav_dur": 6.95
+  },
+  {
+   "key": "6093_日不落抒情版/日不落抒_018_日不落的爱恋你就",
+   "max_offset": 8.6925,
+   "wav_dur": 8.69
+  },
+  {
+   "key": "4760_归去来兮花粥/归去来兮_007_战战兢兢的人们未",
+   "max_offset": 6.864989,
+   "wav_dur": 6.86
+  },
+  {
+   "key": "7778_祖国的花朵/祖国的花_011_青春的回忆不退色",
+   "max_offset": 7.995011,
+   "wav_dur": 7.99
+  }
+ ],
+ "midi_min_seen": 41,
+ "midi_max_seen": 80,
+ "split_keys_missing_audio": {
+  "train": [],
+  "val": [],
+  "test": []
+ },
+ "split_keys_missing_labels": {
+  "train": [],
+  "val": [],
+  "test": []
+ },
+ "per_split": {
+  "train": {
+   "keys": 4543,
+   "notes": 99775,
+   "audio_seconds": 65468.7,
+   "missing_audio": 0,
+   "missing_labels": 0,
+   "max_offset_beyond_audio": 54
+  },
+  "val": {
+   "keys": 433,
+   "notes": 9102,
+   "audio_seconds": 5613.2,
+   "missing_audio": 0,
+   "missing_labels": 0,
+   "max_offset_beyond_audio": 6
+  },
+  "test": {
+   "keys": 463,
+   "notes": 9744,
+   "audio_seconds": 6086.3,
+   "missing_audio": 0,
+   "missing_labels": 0,
+   "max_offset_beyond_audio": 2
+  }
+ }
+}

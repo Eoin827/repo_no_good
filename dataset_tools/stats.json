@@ -1,0 +1,74 @@
+{
+  "selection": {
+    "criterion": "match_rate >= 0.90 and num_notes_total > 10",
+    "songs": 6924,
+    "ranking": "match_rate descending, frame_match_rate descending, voiced_note_rate descending, song_id ascending"
+  },
+  "split_policy": {
+    "ratios": {
+      "train": 0.8,
+      "val": 0.1,
+      "test": 0.1
+    },
+    "policy": "qualified ranks 1-1384 form the top-20% holdout pool; seeded random assignment splits that pool equally into validation and test; ranks 1385-6924 are training",
+    "holdout_qualified_rank_min": 1,
+    "holdout_qualified_rank_max": 1384,
+    "holdout_count": 1384,
+    "random_seed": 20260718,
+    "splits": {
+      "train": {
+        "count": 5540,
+        "qualified_rank_min": 1385,
+        "qualified_rank_max": 6924,
+        "match_rate_min": 0.9,
+        "match_rate_max": 1.0,
+        "notes_total": 264914,
+        "notes_mean": 47.81841155234657,
+        "notes_median": 44.0,
+        "notes_min": 11,
+        "notes_max": 244
+      },
+      "val": {
+        "count": 692,
+        "qualified_rank_min": 1,
+        "qualified_rank_max": 1384,
+        "match_rate_min": 1.0,
+        "match_rate_max": 1.0,
+        "notes_total": 26589,
+        "notes_mean": 38.42341040462428,
+        "notes_median": 34.0,
+        "notes_min": 11,
+        "notes_max": 307
+      },
+      "test": {
+        "count": 692,
+        "qualified_rank_min": 2,
+        "qualified_rank_max": 1383,
+        "match_rate_min": 1.0,
+        "match_rate_max": 1.0,
+        "notes_total": 26784,
+        "notes_mean": 38.70520231213873,
+        "notes_median": 36.0,
+        "notes_min": 11,
+        "notes_max": 111
+      }
+    }
+  },
+  "labels": {
+    "format": "{key: [[onset_sec, offset_sec, midi], ...]}",
+    "raw_notes": 318693,
+    "exported_notes": 318287,
+    "negative_onsets_clipped_to_zero": 1086,
+    "offsets_clipped_to_vocal_duration": 2426,
+    "notes_dropped_after_vocal_audio": 405,
+    "notes_dropped_zero_after_rounding": 1,
+    "midi_min": 29,
+    "midi_max": 87,
+    "pitches_outside_midi_36_83": 6
+  },
+  "audio": {
+    "included": false,
+    "note": "Audio, vocal stems, RMVPE arrays, images, and videos are not distributed in this repository."
+  },
+  "qualified_ids_sha256": "d11a811ea0c1c20610203a97d2f1254afd538ab8bd9af45a016b3a83a39cc227"
+}

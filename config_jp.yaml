@@ -1,0 +1,83 @@
+# MERT-CFT 在 datajp（10074_amt_v1，日语/华语人声段）上的训练。
+#
+# 与 hooktheory 配置的唯一实质差别是数据源，模型/网格/损失与
+# config_hooktheory_6924_pitch_pm3_7src.yaml 完全一致，便于横向比较。
+#
+# datajp 的两个坑（已在标签侧处理，见 dataset_tools/align_jp_labels.py）：
+#   1. 原始 labels.json 的 onset/offset 是**原曲绝对秒**，而 seg/ 下的 wav 是
+#      [win_start, win_end] 裁出来的窗口 → 必须减 win_start。本配置用的是
+#      转换后的 ./data/jp_labels_segrel.json（5439 段 / 118,621 音符，零丢弃，
+#      MIDI 41–80 全部落在模型 36–83 内）。
+#   2. 音频目录是 seg/，key 形如 `{sid}_{歌名}/{段名}`，dataset.py 的
+#      `{key}_vocals.wav` 候选刚好命中，所以 audio_dir 直接指 seg/ 即可。
+#      音频为 22050Hz，dataloader 会自动重采样到 24000。
+data:
+  dataset_name: datajp_10074_amt_v1
+  input_type: waveform
+  audio_dir: '/public_hw/home/cit_ylju/yinlin/dataset/datajp/seg/'
+  label_path: './data/jp_labels_segrel.json'
+  splits_dir: '/public_hw/home/cit_ylju/yinlin/dataset/datajp/splits/'
+  cqt_cache_dir: ''
+  # 该数据集没有变调增强，单源训练
+  train_mix_sources:
+    - name: datajp
+      audio_dir: '/public_hw/home/cit_ylju/yinlin/dataset/datajp/seg/'
+      label_path: './data/jp_labels_segrel.json'
+      splits_dir: '/public_hw/home/cit_ylju/yinlin/dataset/datajp/splits/'
+      cqt_cache_dir: ''
+  sample_rate: 24000
+  segment_frames: 512
+  infer_chunk_frames: 512
+  max_samples_per_epoch: 12000
+
+audio:
+  hop_length: 600
+  cqt_bins: 288
+  bins_per_octave: 48
+  n_octaves: 6
+  fmin: 48.9994
+
+model:
+  frontend_type: wav2vec2
+  wav2vec_path: '/public_hw/home/cit_ylju/yinlin/cft研究/pretrained/MERT-v1-95M'
+  wav2vec_freeze_feature_encoder: true
+  wav2vec_freeze_backbone: false
+  wav2vec_dropout: 0.1
+  wav2vec_temporal_adapter: true
+  wav2vec_temporal_kernel: 5
+  wav2vec_temporal_dropout: 0.1
+  wav2vec_temporal_init_scale: 0.001
+  h_dim: 128
+  conv_channels: 32
+  num_cycles: 2
+  num_transformer_layers: 1
+  nhead_fh: 8
+  nhead_ht: 8
+  nhead_tf: 6
+  dim_feedforward: 512
+  dropout: 0.1
+  num_pitches: 48
+  midi_min: 36
+  cqt_mean: -65.0
+  cqt_std: 18.0
+
+training:
+  batch_size: 8
+  num_workers: 4
+  learning_rate: 0.0001
+  backbone_learning_rate: 0.00001
+  epochs: 1300
+  run_dir: './outputs/run_mert_cft_jp'
+  save_every: 50
+  grad_clip: 1.0
+  warmup_epochs: 0
+  threshold_search_every: 2
+  threshold_workers: 12
+  threshold_top_k_onset_frame: 2
+  ranked_update_patience: 50
+
+loss:
+  onset_weight: 1.0
+  offset_weight: 1.0
+  frame_weight: 1.0
+  onset_pos_weight: 5.0

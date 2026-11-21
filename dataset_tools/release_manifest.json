@@ -1,0 +1,55 @@
+{
+  "format_version": 1,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 880,
+      "sha256": "964768a416859f9b81b99da0cdee15881d227850685bab0dc3ee4189517515ce"
+    },
+    {
+      "path": "labels.json",
+      "bytes": 7528159,
+      "sha256": "e57f73c4da31a4189bd609dbff2922669043e42419ada6d2da925feac01a6304"
+    },
+    {
+      "path": "manifest.csv",
+      "bytes": 1144868,
+      "sha256": "e4f167b4c52148a64839f75bd9d2a37b2cc74f44cd6063e89c8d0c1c8648276d"
+    },
+    {
+      "path": "splits/test.txt",
+      "bytes": 27886,
+      "sha256": "2e49b72369edb60f0cf0bb69423acfc973c0db2a603c8f5e5a7bab5e318de449"
+    },
+    {
+      "path": "splits/test_ids.txt",
+      "bytes": 8304,
+      "sha256": "1df3d3da09d5bbeb8d52dcee73da16426ed1b9bd309f527852de6fcddb04be01"
+    },
+    {
+      "path": "splits/train.txt",
+      "bytes": 222933,
+      "sha256": "d9b891aaba4ef495c2afacd027488d9512b6b17823f59eac85cd5a7e9a21c0d2"
+    },
+    {
+      "path": "splits/train_ids.txt",
+      "bytes": 66480,
+      "sha256": "58c373e00d3bcd6ce8ed6e233baa85c9c0081de641ecdf79df2566d63df644fc"
+    },
+    {
+      "path": "splits/val.txt",
+      "bytes": 28036,
+      "sha256": "307d48dd687ace7c340cf6dd359b0940ef72d3784dd8d9e06f5f5081191c6fb1"
+    },
+    {
+      "path": "splits/val_ids.txt",
+      "bytes": 8304,
+      "sha256": "725b48e023f7b38871f7f5ccbd0a8d95083688ca48aeef66a27dd04d4092bd69"
+    },
+    {
+      "path": "stats.json",
+      "bytes": 2283,
+      "sha256": "e5bdd06557ffc0b1524bccf2515d215dd2c702d957d9f8d5af1abbdc382ba8e8"
+    }
+  ]
+}
