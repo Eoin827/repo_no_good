@@ -873,6 +873,10 @@ def main():
     run_name = f"{run_timestamp}_COnP"
     run_base = Path(config['training'].get('run_dir', './run'))
     run_dir = run_base / run_name
+    if args.resume:
+        # Continue in the original run dir (…/<ts>_COnP/checkpoints/last*.pt) so the
+        # ranked checkpoints, logs and test_monitor.txt stay together across jobs.
+        run_dir = Path(args.resume).resolve().parent.parent
     save_dir = run_dir / 'checkpoints'
     log_dir  = run_dir / 'logs'
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -985,6 +989,7 @@ def main():
     best_offset_thresh = 0.10
     epochs_since_ranked_update = 0
     last_ranked_update_epoch = 0
+    restored_leaderboards = None
 
     if args.resume and Path(args.resume).exists():
         ckpt = torch.load(args.resume, map_location=device)
@@ -1000,7 +1005,18 @@ def main():
         best_offset_thresh = ckpt.get('best_offset_thresh', 0.10)
         epochs_since_ranked_update = ckpt.get('epochs_since_ranked_update', 0)
         last_ranked_update_epoch = ckpt.get('last_ranked_update_epoch', 0)
-        logger.info(f"Resumed from epoch {ckpt['epoch']}, best_COnP_f1={best_conp_f1:.4f}")
+        # Restore the val leaderboard so ranking and early-stop patience span the
+        # whole run, not just this job segment.
+        restored_leaderboards = ckpt.get('test_monitor_leaderboards')
+        if restored_leaderboards and any(
+            r.get('trigger') != 'val' for recs in restored_leaderboards.values() for r in recs
+        ):
+            raise RuntimeError("Resume checkpoint has test-ranked slots (old leaky trainer).")
+        logger.info(
+            f"Resumed from epoch {ckpt['epoch']}, best_COnP_f1={best_conp_f1:.4f}, "
+            f"epochs_since_ranked_update={epochs_since_ranked_update} "
+            f"(last update at epoch {last_ranked_update_epoch})"
+        )
 
     hop_length = config['audio']['hop_length']
     sample_rate = config['data']['sample_rate']
@@ -1030,7 +1046,7 @@ def main():
         with open(test_monitor_path, 'w') as tf:
             tf.write("epoch\ttrigger\ttest_loss\tCOn_f1\tCOnP_f1\tCOnPOff_f1\tonset_thresh\tframe_thresh\toffset_thresh\n")
 
-    monitor_leaderboards = init_monitor_leaderboards()
+    monitor_leaderboards = restored_leaderboards or init_monitor_leaderboards()
     checkpoint_slot_state = build_checkpoint_slot_state(monitor_leaderboards)
 
     for epoch in range(start_epoch, total_epochs + 1):
@@ -1229,6 +1245,12 @@ def main():
         final_ckpt_path = save_dir / build_checkpoint_filename('last.pt', last_ckpt)
     else:
         final_ckpt_path = save_dir / build_checkpoint_filename('conp1.pt', best_conp_record)
+    if not final_ckpt_path.exists():
+        # Never silently evaluate a different checkpoint than the val-selected one.
+        raise FileNotFoundError(
+            f"[FINAL TEST] val-selected checkpoint {final_ckpt_path} is missing; "
+            "refusing to evaluate test on any other checkpoint."
+        )
     logger.info(f"[FINAL TEST] Loading val-selected checkpoint: {final_ckpt_path.name}")
     final_payload = torch.load(final_ckpt_path, map_location=device)
     model.load_state_dict(final_payload['model_state_dict'])
