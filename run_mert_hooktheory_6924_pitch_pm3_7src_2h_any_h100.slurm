@@ -5,7 +5,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
-#SBATCH --gres=gpu:NVIDIAH10080GBHBM3:1
+#SBATCH --gres=gpu:1
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/mert_hk6924_pitch7_%j.out
 #SBATCH --error=logs/mert_hk6924_pitch7_%j.err

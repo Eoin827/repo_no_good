@@ -16,3 +16,4 @@ cqt_cache*/
 *.local
 .DS_Store
 _probe_*.sh
+slurm-*.out

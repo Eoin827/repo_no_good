@@ -10,7 +10,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
-#SBATCH --gres=gpu:NVIDIAH10080GBHBM3:1
+#SBATCH --gres=gpu:1
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/mert_3src_clean_%j.out
 #SBATCH --error=logs/mert_3src_clean_%j.err

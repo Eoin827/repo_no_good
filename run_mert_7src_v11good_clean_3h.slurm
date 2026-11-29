@@ -9,14 +9,13 @@
 # subdir. Submit repeatedly until the final held-out test eval row appears.
 #SBATCH --job-name=mert_7src_clean
 #SBATCH --partition=NV_H100
-#SBATCH --account=cit_ylju
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=16
-#SBATCH --gres=gpu:NVIDIAH10080GBHBM3:1
+#SBATCH --gres=gpu:1
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/mert_7src_clean_%j.out
 #SBATCH --error=logs/mert_7src_clean_%j.err
+#SBATCH --cpus-per-task=8
 
 set -euo pipefail
 

@@ -919,7 +919,9 @@ def main():
         num_workers=config['training']['num_workers'],
         pin_memory=True,
         drop_last=True,
-        persistent_workers=config['training']['num_workers'] > 0,
+        # persistent_workers disabled: it caused a deadlock that hung training
+        # around batch 1000 in the 4-worker config. Workers respawn per epoch.
+        persistent_workers=False,
         prefetch_factor=4 if config['training']['num_workers'] > 0 else None
     )
 
@@ -1044,13 +1046,18 @@ def main():
         scheduler.step()
         lr = optimizer.param_groups[0]['lr']
 
-        if epoch % threshold_search_every == 0 or epoch == 1:
-            best_onset_thresh, best_frame_thresh, best_offset_thresh = find_best_threshold(
-                model, val_dataset, criterion, device, hop_length, sample_rate,
-                logger, gt_annotations=gt_annotations,
-                input_type=input_type, infer_chunk=infer_chunk,
-                threshold_workers=threshold_workers,
-                top_k_onset_frame=threshold_top_k_onset_frame
+        # [no-leak, speed] Threshold search disabled during training to keep one
+        # epoch inside the 3h job cap (the sweep over long val songs was ~2h53m).
+        # Thresholds stay at the fixed defaults during training; the val COnP F1
+        # that drives checkpoint selection is computed at these fixed thresholds.
+        # The single end-of-run search (see post-loop block) re-tunes thresholds
+        # on the val-selected best checkpoint before the held-out test eval, so
+        # the reported number uses tuned thresholds.
+        if epoch == 1:
+            logger.info(
+                "  [threshold] per-epoch search disabled; using fixed defaults "
+                f"(on={best_onset_thresh:.2f}, fr={best_frame_thresh:.2f}, "
+                f"off={best_offset_thresh:.2f}). Tuned once at end of run."
             )
 
         val_loss, con_f1, conp_f1, conpoff_f1, onset_sig, frame_sig = validate_full_song(
@@ -1225,13 +1232,21 @@ def main():
     logger.info(f"[FINAL TEST] Loading val-selected checkpoint: {final_ckpt_path.name}")
     final_payload = torch.load(final_ckpt_path, map_location=device)
     model.load_state_dict(final_payload['model_state_dict'])
-    # Use the val-optimal thresholds carried with that checkpoint.
-    ft_on = final_payload.get('best_onset_thresh', best_onset_thresh)
-    ft_fr = final_payload.get('best_frame_thresh', best_frame_thresh)
-    ft_of = final_payload.get('best_offset_thresh', best_offset_thresh)
+    # [no-leak, speed] Re-tune thresholds on the val-selected checkpoint NOW (the
+    # single end-of-run search). During training thresholds were fixed defaults;
+    # this one search on val produces the tuned thresholds used for the reported
+    # held-out test number. Still val-only — test is not involved in tuning.
+    logger.info("[FINAL TEST] Running end-of-run threshold search on val set...")
+    ft_on, ft_fr, ft_of = find_best_threshold(
+        model, val_dataset, criterion, device, hop_length, sample_rate,
+        logger, gt_annotations=gt_annotations,
+        input_type=input_type, infer_chunk=infer_chunk,
+        threshold_workers=threshold_workers,
+        top_k_onset_frame=threshold_top_k_onset_frame
+    )
     logger.info(
         f"[FINAL TEST] thresholds on={ft_on:.2f} frame={ft_fr:.2f} offset={ft_of:.2f} "
-        f"(val-optimal, carried with checkpoint)"
+        f"(tuned on val, end-of-run search)"
     )
     fin_loss, fin_con, fin_conp, fin_conpoff, _, _ = validate_full_song(
         model, test_dataset, criterion, device, hop_length, sample_rate,
