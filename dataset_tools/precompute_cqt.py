@@ -33,8 +33,17 @@ Examples:
 """
 from __future__ import annotations
 
+import os
+
+# One math thread per process: with N worker processes each spawning a thread per
+# core, the job oversubscribes its CPUs and looks hung. Must be set before numpy.
+for _var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+             "NUMBA_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
+
 import argparse
-from multiprocessing import Pool, cpu_count
+import multiprocessing as mp
+import time
 from pathlib import Path
 
 import librosa
@@ -74,6 +83,14 @@ def compute_cqt_db(path: Path, sr: int, hop: int) -> np.ndarray:
 
 def process_one(task):
     sid, args = task
+    t0 = time.time()
+    print(f"[start] {sid} (pid {os.getpid()})", flush=True)
+    sid, status, msg = _process_one(sid, args)
+    elapsed = f"{time.time() - t0:.1f}s"
+    return sid, status, f"{msg} ({elapsed})" if msg else elapsed
+
+
+def _process_one(sid, args):
     path = resolve_audio(args.audio_dir, sid)
     if path is None:
         return sid, "error", f"no audio for {sid} in {args.audio_dir}"
@@ -115,7 +132,8 @@ def main() -> None:
     p.add_argument("--out-dir", type=Path, help="where to write <sid>.npy")
     p.add_argument("--sr", type=int, default=16000)
     p.add_argument("--hop", type=int, default=800)
-    p.add_argument("--workers", type=int, default=min(cpu_count(), 16))
+    p.add_argument("--workers", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", 4)),
+                   help="parallel processes (default: SLURM_CPUS_PER_TASK or 4); 1 = no subprocesses")
     p.add_argument("--overwrite", action="store_true")
     p.add_argument("--compare-to", type=Path, help="existing cache dir to diff against; writes nothing")
     args = p.parse_args()
@@ -135,11 +153,22 @@ def main() -> None:
     print(f"{len(ids)} songs | sr={args.sr} hop={args.hop} ({1000 * args.hop / args.sr:g} ms) "
           f"| fmin={FMIN:.4f} Hz | librosa {librosa.__version__}", flush=True)
     counts = {"ok": 0, "skip": 0, "error": 0, "compare": 0}
-    with Pool(processes=args.workers) as pool:
-        for sid, status, msg in pool.imap_unordered(process_one, [(sid, args) for sid in ids]):
-            counts[status] += 1
-            if msg:
-                print(f"[{status}] {sid}: {msg}", flush=True)
+    tasks = [(sid, args) for sid in ids]
+
+    def report(result):
+        sid, status, msg = result
+        counts[status] += 1
+        print(f"[{status}] {sid}: {msg}", flush=True)
+
+    if args.workers <= 1:
+        for task in tasks:  # no subprocesses: simplest to debug
+            report(process_one(task))
+    else:
+        # 'spawn', not fork: forking after numpy/numba/soxr have started threads
+        # can deadlock the children.
+        with mp.get_context("spawn").Pool(processes=args.workers) as pool:
+            for result in pool.imap_unordered(process_one, tasks):
+                report(result)
     print("done:", counts)
     if counts["error"]:
         raise SystemExit(1)
