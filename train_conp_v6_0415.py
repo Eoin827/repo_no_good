@@ -289,6 +289,52 @@ def prune_checkpoint_dir(save_dir, keep_names):
             ckpt_path.unlink(missing_ok=True)
 
 
+CQT_SILENCE_DB = -80.0  # floor of amplitude_to_db(ref=np.max, top_db=80)
+
+
+def apply_frontend_switch(config, frontend, cqt_cache):
+    """--frontend cqt: swap MERT for the CQT harmonic tokenizer, nothing else.
+
+    Everything else in the config (splits, sources, 25 ms grid, batch, LR,
+    decoder, loss, patience, threshold search) is left as is. CQT arrays are read
+    from <cqt_cache>/<source name>/<song_id>.npy; val/test use the data-level
+    dataset_name. Only the hop/sr ratio matters for CQT input, so a 32 kHz / hop
+    800 cache sits on the same 25 ms grid as the configs' 24 kHz / hop 600.
+    """
+    if frontend is None:
+        return config
+    model_frontend = config['model'].get('frontend_type', 'cqt')
+    if frontend == 'mert':
+        if model_frontend != 'wav2vec2':
+            raise ValueError(f"--frontend mert but config frontend_type={model_frontend!r}")
+        return config
+    if not cqt_cache:
+        raise ValueError("--frontend cqt requires --cqt-cache DIR")
+    root = Path(cqt_cache).resolve()
+    data = config['data']
+    data['input_type'] = 'cqt'
+    data['cqt_cache_dir'] = str(root / data.get('dataset_name', 'original'))
+    for source in data.get('train_mix_sources') or []:
+        source['cqt_cache_dir'] = str(root / source['name'])
+    config['model']['frontend_type'] = 'cqt'
+    # Separate run dir so auto-resume never picks up MERT checkpoints.
+    config['training']['run_dir'] = str(config['training'].get('run_dir', './run')).rstrip('/') + '_cqt'
+    return config
+
+
+def assert_no_missing_songs(dataset, split):
+    """CQT mode: dataset.py silently drops songs without a cached .npy. Refuse."""
+    for source in dataset.sources:
+        split_file = Path(source['splits_dir']) / f'{split}.txt'
+        expected = [line.strip() for line in open(split_file) if line.strip()]
+        if len(source['file_list']) != len(expected):
+            missing = sorted(set(expected) - set(source['file_list']))
+            raise RuntimeError(
+                f"{split}/{source['name']}: {len(missing)} songs missing from "
+                f"{source['cqt_cache_dir']} (e.g. {missing[:5]})"
+            )
+
+
 def get_total_frames(input_tensor, labels, input_type):
     if input_type == 'cqt':
         return input_tensor.shape[1]
@@ -300,7 +346,11 @@ def build_input_chunk(input_tensor, input_type, start, end, hop_length, infer_ch
         chunk = input_tensor[:, start:end].unsqueeze(0)
         chunk_frames = end - start
         if chunk_frames < infer_chunk:
-            chunk = torch.nn.functional.pad(chunk, (0, infer_chunk - chunk_frames))
+            # Pad with silence (-80 dB, the CQT floor), matching the zero-sample
+            # (silent) padding of the waveform path. 0 would mean "loudest".
+            chunk = torch.nn.functional.pad(
+                chunk, (0, infer_chunk - chunk_frames), value=CQT_SILENCE_DB
+            )
         return chunk, chunk_frames
 
     sample_start = start * hop_length
@@ -855,6 +905,10 @@ def main():
     parser.add_argument('--config', default='config.yaml')
     parser.add_argument('--resume', default=None)
     parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument('--frontend', choices=['mert', 'cqt'], default=None,
+                        help="default: whatever the config says (unchanged behaviour)")
+    parser.add_argument('--cqt-cache', default=None,
+                        help="--frontend cqt: dir with one subdir of <sid>.npy per source name")
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -863,6 +917,7 @@ def main():
     with open(config_path) as f:
         config = yaml.safe_load(f)
     config = resolve_config_paths(config, config_path.parent)
+    config = apply_frontend_switch(config, args.frontend, args.cqt_cache)
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     input_type = config['data'].get('input_type', 'cqt')
@@ -907,6 +962,9 @@ def main():
     train_dataset = MIR_ST500_Dataset(config, split='train')
     val_dataset = MIR_ST500_Dataset(config, split='val', sample_size=eval_sample_size)
     test_dataset = MIR_ST500_Dataset(config, split='test', sample_size=eval_sample_size)
+    if input_type == 'cqt':
+        for ds, split in ((train_dataset, 'train'), (val_dataset, 'val'), (test_dataset, 'test')):
+            assert_no_missing_songs(ds, split)
     # [no-leak] Test is held out: it is NEVER evaluated inside the training loop.
     # Checkpoint ranking and early stopping are driven solely by validation metrics.
     # The test set is evaluated exactly ONCE, after training completes, on the final
