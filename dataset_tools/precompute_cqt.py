@@ -42,7 +42,8 @@ import numpy as np
 
 CQT_BINS = 288
 BINS_PER_OCTAVE = 48
-FMIN = librosa.note_to_hz("G1")  # 48.9994 Hz, matches audio.fmin in the configs
+# G1 (MIDI 31), same value librosa.note_to_hz("G1") returns; matches audio.fmin.
+FMIN = 440.0 * 2.0 ** ((31 - 69) / 12.0)  # 48.9994 Hz
 
 # Same lookup order as dataset.py::_resolve_audio_path.
 AUDIO_CANDIDATES = (
